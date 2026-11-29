@@ -10,17 +10,17 @@ class Solution {
 public:
     vector<bool> friendRequests(int n, vector<vector<int>>& restrictions, vector<vector<int>>& requests) {
         iota(parent, parent + n, 0);
+        vector<vector<int>> enemies(n);
+        for (vector<int>& r : restrictions) { enemies[r[0]].push_back(r[1]); enemies[r[1]].push_back(r[0]); }
         vector<bool> res;
         for (vector<int>& req : requests) {
             int ru = find(req[0]), rv = find(req[1]);
             if (ru == rv) { res.push_back(true); continue; }
+            if (enemies[ru].size() > enemies[rv].size()) swap(ru, rv);
             bool ok = true;
-            for (vector<int>& r : restrictions) {
-                int rx = find(r[0]), ry = find(r[1]);
-                if ((ru == rx && rv == ry) || (ru == ry && rv == rx)) { ok = false; break; }
-            }
+            for (int e : enemies[ru]) if (find(e) == rv) { ok = false; break; }
             res.push_back(ok);
-            if (ok) parent[ru] = rv;
+            if (ok) { parent[ru] = rv; enemies[rv].insert(enemies[rv].end(), enemies[ru].begin(), enemies[ru].end()); vector<int>().swap(enemies[ru]); }
         }
         return res;
     }
