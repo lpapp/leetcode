@@ -8,7 +8,7 @@ class Cashier {
 public:
     Cashier(int n, int discount, vector<int>& products, vector<int>& prices) : n(n), discount(discount) { for (int i = 0, m = products.size(); i < m; ++i) this->prices[products[i]] = prices[i]; }
     double getBill(vector<int> product, vector<int> amount) {
-        int subtotal = 0;
+        long long subtotal = 0;
         for (int i = 0, m = product.size(); i < m; ++i) subtotal += prices[product[i]] * amount[i];
         if (++count < n) return subtotal;
         count = 0;
