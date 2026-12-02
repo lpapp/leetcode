@@ -1,37 +1,25 @@
 #include <algorithm>
-#include <iostream>
+#include <cassert>
 #include <numeric>
 #include <vector>
 
 using namespace std;
 
 class Solution {
-    int find(int x, vector<int>& parent) {
-        if (parent[x] != x) parent[x] = find(parent[x], parent);
-        return parent[x];
-    };
+    static int find(vector<int>& parent, int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
 public:
     string smallestStringWithSwaps(string s, vector<vector<int>>& pairs) {
-        const size_t sLength = s.size();
-        vector<int> parent(sLength);
+        const int n = s.size();
+        vector<int> parent(n), head(n, -1), next(n), order(n), count(27, 0);
         iota(parent.begin(), parent.end(), 0);
-        vector<vector<char>> componentsChars(sLength);
-        for (const auto& pair : pairs) {
-            int indexA = pair[0], indexB = pair[1];
-            parent[find(indexA, parent)] = find(indexB, parent);
-        }
-        for (size_t i = 0; i < sLength; ++i) {
-            const int root = find(i, parent);
-            componentsChars[root].push_back(s[i]);
-        }
-        for (vector<char>& componentChars : componentsChars) sort(componentChars.rbegin(), componentChars.rend());
-        for (size_t i = 0; i < sLength; ++i) {
-            const size_t root = find(i, parent);
-            vector<char>& componentChars = componentsChars[root];
-            s[i] = componentChars.back();
-            componentChars.pop_back();
-        }
-        return s;
+        for (const vector<int>& pair : pairs) parent[find(parent, pair[0])] = find(parent, pair[1]);
+        for (int i = n - 1; i >= 0; --i) { const int root = find(parent, i); next[i] = head[root]; head[root] = i; }
+        for (const char c : s) ++count[c - 'a' + 1];
+        for (int i = 0; i < 26; ++i) count[i + 1] += count[i];
+        for (int i = 0; i < n; ++i) order[count[s[i] - 'a']++] = i;
+        string res(n, ' ');
+        for (const int index : order) { const int root = find(parent, index); res[head[root]] = s[index]; head[root] = next[head[root]]; }
+        return res;
     }
 };
 
@@ -42,17 +30,17 @@ int main()
         {0, 3},
         {1, 2}
 	};
-	cout << s.smallestStringWithSwaps("dcab", pairs1) << endl;
+	assert(s.smallestStringWithSwaps("dcab", pairs1) == "bacd");
 	vector<vector<int>> pairs2 = {
         {0, 3},
         {1, 2},
         {0, 2}
 	};
-	cout << s.smallestStringWithSwaps("dcab", pairs2) << endl;
+	assert(s.smallestStringWithSwaps("dcab", pairs2) == "abcd");
 	vector<vector<int>> pairs3 = {
         {0, 1},
         {1, 2}
 	};
-	cout << s.smallestStringWithSwaps("cab", pairs3) << endl;
+	assert(s.smallestStringWithSwaps("cab", pairs3) == "abc");
     return 0;
 }
