@@ -1,4 +1,4 @@
-#include <iostream>
+#include <cassert>
 #include <string>
 
 using namespace std;
@@ -6,20 +6,15 @@ using namespace std;
 class Solution {
 public:
     string replaceDigits(string s) {
-        const size_t stringLength = s.size();
-        for (size_t i = 1; i < stringLength; i += 2) {
-            char previousChar = s[i - 1];
-            int shiftAmount = s[i] - '0';
-            s[i] = previousChar + shiftAmount;
-        }
+        for (size_t i = 1; i < s.size(); i += 2) s[i] = s[i - 1] + (s[i] - '0');
         return s;
     }
 };
 
 int main()
 {
-	Solution s;
-    cout << s.replaceDigits("a1c1e1") << endl;
-    cout << s.replaceDigits("a1b2c3d4e") << endl;
-	return 0;
+    Solution s;
+    assert(s.replaceDigits("a1c1e1") == "abcdef");
+    assert(s.replaceDigits("a1b2c3d4e") == "abbdcfdhe");
+    return 0;
 }
