@@ -4,28 +4,22 @@
 using namespace std;
 
 class Solution {
-    bool isMatchingPair(char opening, char closing) {
-        return (opening == '(' && closing == ')') || (opening == '[' && closing == ']') || (opening == '{' && closing == '}');
-    }
 public:
     bool isValid(string s) {
-        string opening_parentheses;
-        for (const char c : s) {
-            if (c == '(' || c == '{' || c == '[') opening_parentheses.push_back(c);
-            else if (opening_parentheses.empty() || !isMatchingPair(opening_parentheses.back(), c)) return false;
-            else opening_parentheses.pop_back();
-        }
-        return opening_parentheses.empty();
+        if (s.size() & 1) return false;
+        int t = 0;
+        for (const char c : s) if (c == '(') s[t++] = ')'; else if (c == '[') s[t++] = ']'; else if (c == '{') s[t++] = '}'; else if (!t || s[--t] != c) return false;
+        return !t;
     }
 };
 
 int main()
 {
-	Solution s;
-	assert(s.isValid("()"));
+    Solution s;
+    assert(s.isValid("()"));
     assert(s.isValid("()[]{}"));
     assert(!s.isValid("(]"));
     assert(s.isValid("([])"));
     assert(!s.isValid("([)]"));
-	return 0;
+    return 0;
 }
