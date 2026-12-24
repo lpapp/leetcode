@@ -9,16 +9,10 @@ using namespace std;
 class Solution {
 public:
     int longestConsecutive(vector<int>& nums) {
-        unordered_set<int> numsHashSet(nums.cbegin(), nums.cend());
+        unordered_set<int> st(nums.cbegin(), nums.cend());
         int res = 0;
-        unordered_map<int, int> lengthsHash;
-        for (const int num : nums) {
-            int next;
-            for (next = num; numsHashSet.count(next); numsHashSet.erase(next++));
-            const int length = (next - num) + (lengthsHash.count(next) ? lengthsHash[next] : 0);
-            lengthsHash[num] = length;
-            res = max(res, lengthsHash[num]);
-        }
+        for (const int num : st) if (!st.count(num - 1)) { int e = num + 1; while (st.count(e)) ++e; res = max(res, e - 
+num); }
         return res;
     }
 };
