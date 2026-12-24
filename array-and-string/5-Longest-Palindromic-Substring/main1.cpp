@@ -1,4 +1,4 @@
-#include <iostream>
+#include <cassert>
 #include <string>
 #include <vector>
 
@@ -7,30 +7,16 @@ using namespace std;
 class Solution {
 public:
     string longestPalindrome(string s) {
-        const size_t sLength = s.size();
-        vector<vector<bool>> dp(sLength, vector<bool>(sLength, true));
-        size_t startIndex = 0, maxLength = 1;
-        for (int i = sLength - 2; i >= 0; --i) {
-            for (size_t j = i + 1; j < sLength; ++j) {
-                dp[i][j] = false;
-                if (s[i] == s[j]) {
-                    dp[i][j] = dp[i + 1][j - 1];
-                    if (dp[i][j] && maxLength < j - i + 1) {
-                        maxLength = j - i + 1;
-                        startIndex = i;
-                    }
-                }
-            }
-        }
-      
-        return s.substr(startIndex, maxLength);   
+        int b = 0, len = 1;
+        for (int c = 0, n = s.size(); c < n; ++c) for (int odd = 0; odd < 2; ++odd) { int l = c, r = c + odd; while (l >= 0 && r < n && s[l] == s[r]) { --l; ++r; } if (r - l - 1 > len) { len = r - l - 1; b = l + 1; } }
+        return s.substr(b, len);
     }
 };
 
 int main()
 {
-	Solution s;
-    cout << s.longestPalindrome("babad") << endl;
-    cout << s.longestPalindrome("cbbd") << endl;
-	return 0;
+    Solution s;
+    assert(s.longestPalindrome("babad") == "bab");
+    assert(s.longestPalindrome("cbbd") == "bb");
+    return 0;
 }
