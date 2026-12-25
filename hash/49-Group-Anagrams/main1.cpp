@@ -1,5 +1,5 @@
 #include <algorithm>
-#include <iostream>
+#include <cassert>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -9,40 +9,30 @@ using namespace std;
 class Solution {
 public:
     vector<vector<string>> groupAnagrams(vector<string>& strs) {
-        unordered_map<string, vector<string>> hash;
+        unordered_map<string, int> index;
+        vector<vector<string>> res;
         for (const string& str : strs) {
-            string sorted = str; sort(sorted.begin(), sorted.end());
-            hash[sorted].emplace_back(str);
+            string key(26, 0);
+            for (const char c : str) ++key[c - 'a'];
+            const auto [it, inserted] = index.try_emplace(key, res.size());
+            if (inserted) res.emplace_back();
+            res[it->second].push_back(str);
         }
-        vector<vector<string>> result;
-        for (auto& [key, value] : hash) result.emplace_back(value);
-        return result;
+        return res;
     }
 };
 
-void printVectorVector(const vector<vector<string>>& input)
-{
-    cout << "[";
-    for (const vector<string>& v: input) {
-        cout << "[";
-        for (const string& s: v) {
-            cout << s << ",";
-        }
-        cout << "],";
-    }
-    cout << "]" << endl;
-}
-
 int main()
 {
-	Solution s;
+    Solution s;
     vector<string> strs1 = {"eat", "tea", "tan", "ate", "nat", "bat"};
-    printVectorVector(s.groupAnagrams(strs1));
-
+    vector<vector<string>> res1 = {{"bat"}, {"nat", "tan"}, {"ate", "eat", "tea"}};
+    assert(s.groupAnagrams(strs1) == res1);
     vector<string> strs2 = {""};
-    printVectorVector(s.groupAnagrams(strs2));
-
+    vector<vector<string>> res2 = {{""}};
+    assert(s.groupAnagrams(strs2) == res2);
     vector<string> strs3 = {"a"};
-    printVectorVector(s.groupAnagrams(strs3));
-	return 0;
+    vector<vector<string>> res3 = {{"a"}};
+    assert(s.groupAnagrams(strs3) == res3);
+    return 0;
 }
