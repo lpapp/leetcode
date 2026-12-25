@@ -1,40 +1,35 @@
 #include <algorithm>
-#include <iostream>
+#include <cassert>
 #include <limits>
 #include <vector>
 
 using namespace std;
 
 class Solution {
-    int find(const vector<int>& nums1, const vector<int>& nums2, int nums1Index, int nums1Length, int nums2Index, int nums2Length, int k) {
-        if (nums1Index >= nums1Length) return nums2[nums2Index + k - 1];
-        if (nums2Index >= nums2Length) return nums1[nums1Index + k - 1];
-        if (k == 1) return min(nums1[nums1Index], nums2[nums2Index]);
-        const int mid = k / 2;
-        const int num1 = (nums1Index + mid - 1 < nums1Length) ? nums1[nums1Index + mid - 1] : numeric_limits<int>::max();
-        const int num2 = (nums2Index + mid - 1 < nums2Length) ? nums2[nums2Index + mid - 1] : numeric_limits<int>::max();
-        return num1 < num2 ? find(nums1, nums2, nums1Index + mid, nums1Length, nums2Index, nums2Length, k - mid) : find(nums1, nums2, nums1Index, nums1Length, nums2Index + mid, nums2Length, k - mid);
-    };
 public:
     double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {
-        const int nums1Length = nums1.size();
-        const int nums2Length = nums2.size();
-        const int length = nums1Length + nums2Length;
-        const int firstMid = find(nums1, nums2, 0, nums1Length, 0, nums2Length, (length + 1) / 2);
-        const int secondMid = find(nums1, nums2, 0, nums1Length, 0, nums2Length, (length + 2) / 2);
-        return (firstMid + secondMid) / 2.0;
+        if (nums1.size() > nums2.size()) return findMedianSortedArrays(nums2, nums1);
+        const int m = nums1.size(), n = nums2.size();
+        for (int lo = 0, hi = m; lo <= hi; ) {
+            const int i = (lo + hi) / 2, j = (m + n + 1) / 2 - i;
+            const int l1 = i ? nums1[i - 1] : INT_MIN, r1 = i < m ? nums1[i] : INT_MAX, l2 = j ? nums2[j - 1] : INT_MIN, r2 = j < n ? nums2[j] : INT_MAX;
+            if (l1 > r2) hi = i - 1;
+            else if (l2 > r1) lo = i + 1;
+            else return (m + n) & 1 ? max(l1, l2) : (max(l1, l2) + min(r1, r2)) / 2.0;
+        }
+        return 0;
     }
 };
 
 
 int main()
 {
-	Solution s;
-	vector<int> nums11 = {1, 3};
-	vector<int> nums12 = {2};
-    cout << s.findMedianSortedArrays(nums11, nums12) << endl;
-	vector<int> nums21 = {1, 2};
-	vector<int> nums22 = {3, 4};
-    cout << s.findMedianSortedArrays(nums21, nums22) << endl;
-	return 0;
+    Solution s;
+    vector<int> nums11 = {1, 3};
+    vector<int> nums12 = {2};
+    assert(s.findMedianSortedArrays(nums11, nums12) == 2.00000);
+    vector<int> nums21 = {1, 2};
+    vector<int> nums22 = {3, 4};
+    assert(s.findMedianSortedArrays(nums21, nums22) == 2.50000);
+    return 0;
 }
