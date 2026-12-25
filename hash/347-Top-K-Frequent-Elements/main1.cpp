@@ -1,6 +1,5 @@
-#include <iostream>
-#include <queue>
-#include <unordered_map>
+#include <algorithm>
+#include <cassert>
 #include <vector>
 
 using namespace std;
@@ -8,33 +7,27 @@ using namespace std;
 class Solution {
 public:
     vector<int> topKFrequent(vector<int>& nums, int k) {
-        unordered_map<int, int> hash;
-        for (int num : nums) ++hash[num];
-        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> minHeap;
-        for (const auto& [number, count] : hash) {
-            minHeap.push({count, number});
-            if (static_cast<int>(minHeap.size()) > k) minHeap.pop();
-        }
-        vector<int> result;
-        for (; !minHeap.empty(); minHeap.pop()) result.push_back(minHeap.top().second);
-        return result;      
+        int cnt[20001] = {};
+        for (const int num : nums) ++cnt[num + 10000];
+        vector<int> res;
+        for (int i = 0; i <= 20000; ++i) if (cnt[i]) res.push_back(i - 10000);
+        nth_element(res.begin(), res.begin() + k - 1, res.end(), [&](const int a, const int b) { return cnt[a + 10000] > cnt[b + 10000]; });
+        res.resize(k);
+        return res;
     }
 };
-
-void printVector(vector<int> input)
-{
-    for (const int item : input) cout << item << ", ";
-    cout << endl;
-}
 
 int main()
 {
 	Solution s;
     vector<int> nums1 = {1, 1, 1, 2, 2, 3};
-    printVector(s.topKFrequent(nums1, 2));
+    vector<int> res1 = {1, 2};
+    assert(s.topKFrequent(nums1, 2) == res1);
     vector<int> nums2 = {1};
-    printVector(s.topKFrequent(nums2, 1));
+    vector<int> res2 = {1};
+    assert(s.topKFrequent(nums2, 1) == res2);
     vector<int> nums3 = {1, 2, 1, 2, 1, 2, 3, 1, 3, 2};
-    printVector(s.topKFrequent(nums3, 2));
+    vector<int> res3 = {1, 2};
+    assert(s.topKFrequent(nums3, 2) == res3);
 	return 0;
 }
