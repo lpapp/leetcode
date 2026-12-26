@@ -19,7 +19,7 @@ public:
 
 int main()
 {
-	Solution s;
+    Solution s;
     vector<int> nums1 = {1, 1, 1, 2, 2, 3};
     vector<int> res1 = {1, 2};
     assert(s.topKFrequent(nums1, 2) == res1);
@@ -29,5 +29,5 @@ int main()
     vector<int> nums3 = {1, 2, 1, 2, 1, 2, 3, 1, 3, 2};
     vector<int> res3 = {1, 2};
     assert(s.topKFrequent(nums3, 2) == res3);
-	return 0;
+    return 0;
 }
